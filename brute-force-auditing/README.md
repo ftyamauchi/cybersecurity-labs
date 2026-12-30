@@ -1,4 +1,4 @@
-1. Objetivo do Projeto 
+## 1. Objetivo do Projeto 
 - Compreender ataques de força bruta em serviços FTP, Web (dvwa) e SMB.
 - Utilizar o Medusa para auditoria de credenciais.
 - Documentar o processo técnico em detalhes.
@@ -6,7 +6,7 @@
 - Executar técnicas como password spraying e enumeração SMB.
 - Registrar recomendações de segurança.
 
-2. Ambiente utilizado
+## 2. Ambiente utilizado
  Sistema -> kali linux, Função -> máquina atacante, Rede -> Host only.
  Sistema -> Metasploitable 2, Função -> máquina vulnerável, Rede -> Host only.
 
@@ -15,15 +15,15 @@ Ferramentas:
 - Medusa
 - Enum4linux-ng
 - Smbclient
-- DWA (rodando dentro da metasploitable)
+- DVWA (rodando dentro da metasploitable)
 - Wordlist personalizadas
 - VirtualBox
 
-3. Configuração da rede
+## 3. Configuração da rede
    Ambas as máquinas foram configuradas em:
    Virtualbox -> configurações -> Rede -> Host Only
 
-4. Wordlists utilizadas
+## 4. Wordlists utilizadas
 
    Users.txt
    - root
@@ -39,15 +39,15 @@ Ferramentas:
    - msfadmin
    - admin
   
-5. Identificar IP da máquina vulnerável
+## 5. Identificar IP da máquina vulnerável
       No metasploitable, digite: ip a, para acessar ao ip. Está descrito em inet como: 192.168.56.102
 
-6. Pingando o ip na ferramenta
+## 6. Pingando o ip na ferramenta
    No terminal do kali, digite: ping -c 3
 
-   O foco será o serviço FTP, e o cenário simulado é de um servidor STP antigo que pode estar com falhas de segurança. O objetivo será verificar se ele está vulnerável ou não.
+   O foco será o serviço FTP, e o cenário simulado é de um servidor FTP antigo que pode estar com falhas de segurança. O objetivo será verificar se ele está vulnerável ou não.
 
-7. Enumeração
+## 7. Enumeração
    Descobrir quais serviços estão disponíveis utilizando o nmap.
    No kali, digite: nmap -sV -p 21,22,80,445,139 192.168.56.102
    I. -sV -> descobre qual serviço está rodando em cada porta e qual versão.
@@ -61,7 +61,7 @@ Ferramentas:
 
    Para confirmar que o serviço FTP está realmente ativo, digite: ftp 192.168.56.102
 
-8. Criando nome de usuário e senhas comuns em diferentes arquivos
+## 8. Criando nome de usuário e senhas comuns em diferentes arquivos
    echo -e "user\nmsfadmin\nadmin\nroot" > users.txt -> esse comando serve para criar uma wordlist de usuários. Ele cria um arquivo chamado users.txt com estes nomes, um por linha:
    user
    msfadmin
@@ -71,7 +71,7 @@ Ferramentas:
    e para senhas:
    echo -e "123456\npassword\nqwerty\nmsfadmin" > pass.txt
 
-9. Ataque 1 - Força bruta em FTP
+## 9. Ataque 1 - Força bruta em FTP
     Depois de verificar se o FTP está ativo, digite: medusa -h 192.168.56.102 -U users.txt -P pass.txt -M ftp -t 6
      -h 192.168.56.102 -> Define o host alvo
      -U users.txt -> Define a wordlist de usuários
@@ -83,7 +83,7 @@ Ferramentas:
    Feito isso, adquirimos sucesso na ferramenta. Achamos o user: msfadmin e password: msfadmin
    Conecte em: ftp 192.168.56.102
 
-10. Ataque 2 - Força bruta em formulário web (DVWA)
+## 10. Ataque 2 - Força bruta em formulário web (DVWA)
     Acesse no navegador: 192.168.56.102/dvwa/login.php
 
   Use F12 para abrir a barra de desenvolvedor e identificar detalhes de login, vá em network, clique na primeira aquisição e clique em request.
@@ -105,7 +105,7 @@ Ferramentas:
                 -m 'FAIL=Login failed' -> diz ao medusa que texto identifica uma tentativa fracassada. Se a resposta da página não tiver isso, ele considera login válido
               -t 6 -> número de threads
 
-11. Ataque 3 - Enumeração SMB + password spraying
+## 11. Ataque 3 - Enumeração SMB + password spraying
     Digite o comando: enum4linux -a 192.168.56.102 | tee enum4_output.txt
     enum4linux -> Ferramenta usada para enumerar informações SMB de máquinas Windows ou vulneráveis (como a Metasploitable 2).
     -a -> Significa all (modo completo). Executa todas as enumerações possíveis:
@@ -120,7 +120,7 @@ Ferramentas:
       echo -e "user\nmsfadmin\nservice" > smb_users.txt -> wordlist de usuário
       echo -e "password\n123456\nWelcome123\nmsfadmin" > senhas_spray.txt -> wordlist de senha
 
-    Realizando ataque de password spraying em SMB no alvo 192,168.56.102
+    Realizando ataque de password spraying em SMB no alvo 192.168.56.102
     medusa -h 192.168.56.102 -U smb_users.txt -P senhas_spray.txt -M smbnt -t 2 -T 50
       -U smb_users.txt -> arquivo com lista de usuário SMB
       -P senhas_spray.txt -> arquivos com senhas curtas usado em password spraying
@@ -134,7 +134,7 @@ Ferramentas:
     Se autenticar, lista os compartilhamentos SMB disponíveis.
     Se estiver tudo certo, funcionará.
 
-12. Medidas de mitigação
+## 12. Medidas de mitigação
     - Utilizar senhas seguras e complexas;
     - Implementar bloqueio de conta após tentativas falhas;
     - Desabilitar serviços desnecessários (FTP anônimo, SMBv1);
@@ -144,7 +144,7 @@ Ferramentas:
     - Usar CAPTCHA em formulários web;
     - Restringir exposição de serviços internos.
    
-13. Conclusão
+## 13. Conclusão
     Este projeto demonstrou na prática como técnicas de força bruta funcionam, como detectar credenciais fracas e a importância do controle de segurança.
       O uso do Medusa, aliado aos ambientes vulneráveis, permitiu simular ataques reais de forma segura e controlada.
 
@@ -153,7 +153,5 @@ Ferramentas:
       
 
    
-
-
 
   
